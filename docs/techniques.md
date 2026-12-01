@@ -1,16 +1,17 @@
-# Techniques: what each one says, and why it's always true
+# Solving techniques and deduction rules
 
-Nodoku knows 73 named techniques (48 detectors; some detectors report several
-names): every technique on HoDoKu's list except a few rare variants (listed at the
-end). They're tried easiest first, so a hint is always the simplest move
-available. Names follow HoDoKu. Levels: **easy**, **medium**, **hard**, and
-**expert** (HoDoKu splits that into "unfair" and "extreme").
+Nodoku implements 73 named techniques through 48 detectors, following
+[HoDoKu](https://hodoku.sourceforge.net/en/techniques.php) terminology and
+deduction rules. Detectors run in difficulty order and return the first
+applicable move they find within their search limits. Levels are **easy**,
+**medium**, **hard** and **expert**; the last combines HoDoKu's unfair and
+extreme tiers. Unsupported variants are listed below.
 
-Every elimination below is argued **by cases**: "either X, and then the
-target can't be d, or not X, and then it can't be d either." A strong link on d
-means a house where d has exactly two spots, so exactly one of them is d. A weak
-link means two candidates that can't both be true (same cell, or same digit in
-one house).
+The following deductions use candidate constraints, counting arguments and
+proof by cases. A strong link means at least one endpoint is true (for a
+single digit in a house with exactly two candidate positions, exactly one
+is true). A weak link means both endpoints cannot be true simultaneously,
+for example different candidates in one cell or the same digit in peer cells.
 
 ## The full list
 
@@ -22,21 +23,21 @@ one house).
 | Expert | Finned and Sashimi X-Wing / Swordfish / Jellyfish, WXYZ-Wing, Jellyfish, Sue de Coq, X-Chain, XY-Chain, AIC, Grouped AIC, Nice Loop and Grouped Nice Loop (Discontinuous, Continuous), ALS-XZ, ALS-XY-Wing, ALS Chain, Death Blossom, Franken and Mutant X-Wing / Swordfish (plain and finned) |
 | Expert, last resort | Kraken Fish, Forcing Chain and Forcing Net (Contradiction, Verity), Template Set, Template Delete |
 
-**Last resort.** The bottom row is trial in disguise: "assume this, follow it,
-see what breaks." Each step is still a proof, so it's sound, but no one would
-call it a pattern. Nodoku only reaches for them when nothing else applies, and
-the puzzle generator, the bank and the drills never use them, so "expert" means
-pattern techniques.
+**Last resort.** These detectors use exhaustive candidate layouts or
+conditional implications rather than local patterns. A move follows from a
+proved contradiction or a necessary consequence, not an accepted guess.
+They run after pattern detectors and are excluded from generation, bank
+construction and drills. Expert puzzles therefore target pattern techniques.
 
 ## Singles and subsets
 
 **Full House.** A house with one empty cell gets the one missing digit. (The
-simplest single; it's checked before Naked Single so the hint names it.)
+simplest single; it is checked before Naked Single so the hint names it.)
 
 **Naked Quadruple.** Four cells of a house whose candidates use only four digits
 between them. Four cells need four different digits, and only four are on offer,
 so those four digits are used up there (pigeonhole principle). The rest of the house
-can't hold them.
+cannot hold them.
 
 **Hidden Quadruple.** Four digits that fit only in the same four cells of a house.
 Each digit must go somewhere in the house, so the four cells are taken by those
@@ -51,9 +52,9 @@ joined by a weak link: one end or the other must be d.
 the box (not all on one line, which would be Locked Candidates). Outside the box,
 a column holds d in exactly two cells: one in row R, the other in row R2. Target:
 row R2, column C.
-- If the row-R end of the link is d, the box's d can't be in row R, so it's in
+- If the row-R end of the link is d, the box's d cannot be in row R, so it is in
   column C inside the box. The target is in column C: not d.
-- If it isn't, the other end (row R2) is d. The target is in row R2: not d.
+- If it is not, the other end (row R2) is d. The target is in row R2: not d.
 
 The same works turned 90 degrees (a row link, target in row R).
 
@@ -66,8 +67,8 @@ different cover lines, so the cover lines' d's are all used up by the base lines
 **Finned fish.** Some base candidates (the **fins**) fall outside the cover lines,
 but all the fins sit in one box. Target: a d in a cover line, outside the base
 lines, inside the fins' box.
-- If no fin is d, the fish holds, and the target (in a cover line) isn't d.
-- If a fin is d, the target shares its box, so it isn't d.
+- If no fin is d, the fish holds, and the target (in a cover line) is not d.
+- If a fin is d, the target shares its box, so it is not d.
 
 **Sashimi fish.** A finned fish where some base line keeps only one candidate once
 the fins are set aside, so without the fins there would be no fish at all. The
@@ -87,17 +88,17 @@ is restricted:
 
 These add one premise: **the puzzle has exactly one solution.** Nodoku checks that
 before teaching on any puzzle, so the premise holds. The generator does NOT use
-these techniques when it digs, because there it's proving uniqueness, and using
+these techniques when it digs, because there it is proving uniqueness, and using
 them would be circular.
 
 **The deadly pattern.** Four empty cells in two rows, two columns and two boxes,
 all ending up as a/b, could swap their a's and b's: every row, column and box
-would still be valid. Two solutions. So that can't happen.
+would still be valid. Two solutions. So that cannot happen.
 
 **Unique Rectangle.** Four such cells all still hold a and b. "Floor" corners are
-exactly a/b; "roof" corners have extra digits. Since the four can't all become
+exactly a/b; "roof" corners have extra digits. Since the four cannot all become
 a/b, some roof corner takes an extra digit:
-- **Type 1:** one roof corner. It must take an extra, so it can't be a or b.
+- **Type 1:** one roof corner. It must take an extra, so it cannot be a or b.
 - **Type 2:** two roof corners in one house, both a/b plus the same digit x. One of
   them is x, so x leaves cells that see both.
 - **Type 3:** the roof corners together act like one cell holding their extra
@@ -106,7 +107,7 @@ a/b, some roof corner takes an extra digit:
 - **Type 4:** in a house the two roof corners share, a fits only in the roof. So
   one roof corner is a, and if the other were b the rectangle could swap: b leaves
   both.
-- **Type 5:** like Type 2, but the roof corners (two diagonal, or three) don't
+- **Type 5:** like Type 2, but the roof corners (two diagonal, or three) do not
   share a house. One of them is x, so x leaves cells that see all of them.
 - **Type 6:** roof corners on a diagonal, and a fits only in the rectangle along
   both rows (or both columns). If a roof corner were a, the other corners would be
@@ -115,11 +116,11 @@ a/b, some roof corner takes an extra digit:
 **Hidden Rectangle.** One corner is exactly a/b. At the opposite corner X, a fits
 only in the rectangle along X's row and X's column. If X were b, a would be forced
 into the two corners next to X, the a/b corner into b, and the rectangle could
-swap. So X isn't b.
+swap. So X is not b.
 
 **BUG+1.** Every empty cell has two candidates except one cell with three, and
 every candidate appears exactly twice in every house, except that one digit d
-appears three times in that cell's houses. If the cell weren't d, the grid would
+appears three times in that cell's houses. If the cell were not d, the grid would
 be a **BUG** (bivalue universal grave): every cell two candidates, every digit
 twice per house. A BUG never has exactly one solution. So the cell is d.
 
@@ -136,28 +137,28 @@ both can be neither.
 
 **Multi-Colors.** Color each cluster of d's strong links in two colors; in each
 cluster exactly one color is d.
-- **Type 1:** color A1 of cluster A sees color B1 of cluster B, so they can't both
+- **Type 1:** color A1 of cluster A sees color B1 of cluster B, so they cannot both
   be d. So A2 or B2 is d, and d leaves cells that see both A2 and B2.
 - **Type 2:** color A1 sees both colors of cluster B. One of B's colors is d, so A1
-  can't be, anywhere.
+  cannot be, anywhere.
 
 **Avoidable Rectangle.** Like a Unique Rectangle, but some corners are already
 solved, none of them givens. If the four ended up a/b/b/a, the solved ones could
 swap with the open ones and the puzzle would have two solutions.
-- **Type 1:** three corners solved as a, b, b; the fourth can't be a.
+- **Type 1:** three corners solved as a, b, b; the fourth cannot be a.
 - **Type 2:** two corners in a line solved a and b; the other two hold {b, x} and
-  {a, x}. They can't be b and a, so one is x, and x leaves cells that see both.
+  {a, x}. They cannot be b and a, so one is x, and x leaves cells that see both.
 
-Nodoku now remembers which cells were printed in the puzzle, so this is safe in
-play. A drill is served as a new puzzle (every filled cell is a given), so
-Avoidable Rectangle can't be drilled and the drill builder skips it.
+The board retains the original givens to distinguish them from later
+placements. A drill treats all initially filled cells as givens, so the
+drill builder excludes Avoidable Rectangle.
 
 **Sue de Coq.** Two or three cells C where a box meets a line hold digits V (at
 least two more digits than cells). Pick helper cells D in the line outside the
 box and E in the box outside the line, all holding only digits from V, with no
 digit in both D and E, so that C, D and E together have exactly as many cells as V
-has digits. Then they hold each digit of V exactly once. A digit E doesn't hold
-must be in C or D, so it leaves the rest of the line; a digit D doesn't hold
+has digits. Then they hold each digit of V exactly once. A digit E does not hold
+must be in C or D, so it leaves the rest of the line; a digit D does not hold
 leaves the rest of the box.
 
 ## Chains
@@ -168,13 +169,13 @@ grouped chains, d in two or three cells of one box that all sit on one line.
 
 **AIC (and its named cases).** A chain that starts and ends with a strong link
 proves "the start is true or the end is true." Any candidate that weakly links to
-both ends is false. If every node is the same digit it's an **X-Chain**; if every
-cell holds two candidates and each strong link is inside a cell, it's an
+both ends is false. If every node is the same digit it is an **X-Chain**; if every
+cell holds two candidates and each strong link is inside a cell, it is an
 **XY-Chain**. Turbot Fish and XY-Wing are the shortest cases.
 
 **Nice Loop.** A chain that returns to where it started.
 - **Discontinuous:** the chain leaves its start by a strong link and comes back by
-  one. If the start were false, the chain would force it true, so it's true.
+  one. If the start were false, the chain would force it true, so it is true.
   (HoDoKu also calls the "start is false" case a discontinuous loop; Nodoku names
   that one an AIC, because the elimination and the proof are the same.)
 - **Continuous:** the links alternate all the way round and the last node weakly
@@ -182,39 +183,39 @@ cell holds two candidates and each strong link is inside a cell, it's an
   link leaves other cells that see both of its nodes, and a cell where the loop
   switches digits keeps only those two.
 
-**How Nodoku searches.** Breadth-first search over (candidate, parity) from every
-start, up to 14 links, keeping the shortest chain that proves something.
-Shortest means easiest to follow.
+**Search strategy.** Breadth-first search over (candidate, parity) from
+each start, bounded to 14 links. Retain the shortest chain found that
+supports a deduction. This favors shorter explanations and bounds search.
 
 ## Almost Locked Sets
 
 An **ALS** is N cells in one house holding N + 1 digits: take one digit away and
-it's locked. Two ALSs share a **restricted common** digit x when every x in one
+it is locked. Two ALSs share a **restricted common** digit x when every x in one
 sees every x in the other, so at most one of them holds x.
 
-**ALS-XZ.** A and B share a restricted x. One of them doesn't hold x, so it's
+**ALS-XZ.** A and B share a restricted x. One of them does not hold x, so it is
 locked without it, and then every other digit z they share sits in A or in B. A
 z outside them that sees every z in both is false. With two restricted digits
 (doubly linked), both are locked and more eliminations follow.
 
 **ALS-XY-Wing.** Three ALSs: A and C each share a restricted digit with B (x and
-y). B can't lose both, so A or C is locked, and a digit z they share leaves cells
+y). B cannot lose both, so A or C is locked, and a digit z they share leaves cells
 that see every z in both.
 
 **ALS Chain.** The same idea with three to five ALSs in a row, each joined to the
-next by a restricted digit different from the one before. If the first isn't
-locked it holds x1, so the second doesn't, so the second is locked and holds x2,
+next by a restricted digit different from the one before. If the first is not
+locked it holds x1, so the second does not, so the second is locked and holds x2,
 and so on: the first or the last is locked.
 
 **Death Blossom.** A stem cell with 2 to 4 candidates. Each candidate d has its
 own petal: an ALS where every d sees the stem. Whatever the stem holds, that
 petal loses d and is locked, so it holds every other digit it has. A digit z
-that every petal holds (and the stem doesn't) lands in that petal, so z leaves
+that every petal holds (and the stem does not) lands in that petal, so z leaves
 cells that see every z in every petal.
 
 ## Complex fish
 
-A fish on d takes N **base** houses whose d's don't overlap and N **cover** houses
+A fish on d takes N **base** houses whose d's do not overlap and N **cover** houses
 that contain every base d. Each base needs its d, inside the covers, and the
 covers can hold d only N times, so d leaves the covers' other cells.
 
@@ -233,7 +234,7 @@ exactly once: 46,656 possible layouts, enumerated once and cached. Keep the ones
 that fit the current candidates. A cell every surviving layout uses gets the
 digit; a candidate no layout uses goes.
 
-**Kraken Fish.** A finned fish (any family) and a cover cell that doesn't see every
+**Kraken Fish.** A finned fish (any family) and a cover cell that does not see every
 fin. Either the fish holds, and the cover cell loses d, or some fin is d. If
 assuming each fin is d forces the cell to lose d through a forcing chain, it
 loses d either way.
@@ -255,18 +256,19 @@ after every step, so an implication can need several earlier ones.
   two finned fish reported together, which Nodoku reports one at a time.
 - **ALSs bigger than four cells, ALS chains longer than five, Sue de Coq
   extensions:** same reason.
-- **Brute Force:** that's guessing, which Nodoku never does.
+- **Brute Force:** excluded from the teaching detector set. Solution search
+  used for puzzle validation is separate from the logical hint pipeline.
 
-These limits cost nothing measurable: on 117 hard puzzles that a 27-detector set
-couldn't finish, the full list finishes all 117 without guessing.
+In the recorded benchmark, the full detector set solved all 117 hard puzzles
+that the 27-detector set could not finish. This demonstrates coverage on
+that workload, not completeness across all Sudoku puzzles.
 
 ## Correctness checks
 
 - `check_soundness.py` walks real solves and, at **every** position, runs **every**
   detector (not just the one the solver picks), checking each move against the
   known solution: a placement must be the answer, an elimination must never remove
-  it: the invariant "the true digit is never eliminated", tested as hard as
-  possible. `python -m scripts.check_soundness 1000 2026 2`: 1,510,322 detector
+  it: the invariant "the true digit is never eliminated", checked against the known solution. `python -m scripts.check_soundness 1000 2026 2`: 1,510,322 detector
   moves on 1,000 minimal puzzles, 0 wrong.
 - `test_advanced.py` builds each pattern by hand on an open grid and checks the exact
   move, plus the cases that must not fire (a rectangle inside one box, a box whose

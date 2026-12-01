@@ -1,15 +1,19 @@
 # API reference
 
-A stateless JSON API. The browser keeps the game and sends it with every
-request; the server rebuilds it, answers, and forgets it. The solver is
-deterministic, so the same state always gets the same answer.
+The Flask API accepts JSON and reconstructs game state from each request.
+Deduction selection is deterministic for a given state; explanation wording,
+random puzzle selection and generated puzzles may vary. No server-side game
+session is required.
 
 Base URL: `http://localhost:5000` locally, or the deployed host.
 
 ## Conventions
 
+Examples containing `...` abbreviate puzzle strings or response fields; use
+complete values in actual requests.
+
 - **Cells** are numbered 0-80, row by row (`cell = row * 9 + column`). In text
-  they're written `r1c1` to `r9c9`.
+  they are written `r1c1` to `r9c9`.
 - **A puzzle** is an 81-character string, one character per cell: `1`-`9` for a
   given digit, `0` or `.` for an empty cell.
 - **State** is what the page sends back each time:
@@ -34,7 +38,7 @@ Base URL: `http://localhost:5000` locally, or the deployed host.
   | 404 | `not_found`, `no_drill` | Wrong route, or no drill could be found for a known technique |
   | 405 | `method_not_allowed` | Wrong HTTP verb |
   | 413 | `request_entity_too_large` | Request body over 16 KB |
-  | 422 | `unprocessable` | A puzzle or state Nodoku can't teach on (wrong length, no unique solution) |
+  | 422 | `unprocessable` | Puzzle or state fails domain validation (for example, no unique solution) |
 
 ## Endpoints
 
@@ -44,12 +48,12 @@ Base URL: `http://localhost:5000` locally, or the deployed host.
 {"ok": true, "ai": false, "cache": null}
 ```
 
-`ai` is true when `ANTHROPIC_API_KEY` is set; `cache` reports hits and savings
-when a cache file is in use.
+`ai` indicates that the app has a configured model client. `cache` contains
+cache statistics when a cache is configured, otherwise `null`.
 
 ### `GET /api/puzzles/random?level=easy`
 
-A rated puzzle from the stored bank.
+Return a rated puzzle from the stored bank.
 
 ```json
 {"id": "e004", "level": "easy", "clues": 36, "puzzle": "905480310001050760..."}
@@ -57,9 +61,9 @@ A rated puzzle from the stored bank.
 
 ### `GET /api/puzzles/generate?level=medium`
 
-A puzzle made on request, within a 2.5 s budget (6 requests a minute per
-client). Past either limit it returns a bank puzzle with `"source": "bank"`
-instead of stalling.
+Generate a puzzle on request, with a 2.5 s search budget (6 requests a minute per
+client). If generation exceeds either limit, return a stored puzzle with
+`"source": "bank"`. The `ms` field appears only for generated puzzles.
 
 ```json
 {"id": "", "level": "medium", "clues": 26, "ms": 124, "source": "generated",
@@ -68,7 +72,7 @@ instead of stalling.
 
 ### `POST /api/puzzles/check`
 
-Checks a pasted puzzle: exactly one solution, and how hard it is.
+Validate puzzle uniqueness and return the difficulty rating.
 
 Request: `{"puzzle": "530070000600195000..."}`
 
@@ -79,7 +83,7 @@ Request: `{"puzzle": "530070000600195000..."}`
 
 ### `GET /api/techniques`
 
-Every technique with its level, one-line definition and drill count.
+Return technique names, levels, definitions and practice-position counts.
 
 ```json
 {"puzzles_scanned": 3000, "techniques": [
@@ -89,7 +93,9 @@ Every technique with its level, one-line definition and drill count.
 
 ### `GET /api/drills?technique=X-Wing`
 
-A practice position whose next move uses that technique.
+Return a practice position for the requested technique. Use the stored bank
+when available; otherwise attempt bounded generation. If no position is
+found, return `404 no_drill`.
 
 ```json
 {"technique": "X-Wing", "level": "hard", "source": "bank",
@@ -98,7 +104,8 @@ A practice position whose next move uses that technique.
 
 ### `POST /api/hint`
 
-The next verified move, worded as a hint or a full explanation.
+Compute the next deduction from the submitted state and return a hint or
+full explanation.
 
 Request:
 
@@ -125,12 +132,12 @@ Request:
   `template`. Without an API key, or when a model reply fails the guard twice,
   the template answers.
 - `rate_limited`: true when the per-client model limit (20 a minute) was
-  reached and the template answered instead. Cache hits don't count.
+  reached and the template answered instead. Cache hits do not count.
 
 ### `POST /api/check`
 
-Which of your digits are wrong, and, optionally, which pencil marks leave out
-the answer.
+Identify incorrect entered digits and, optionally, pencil marks that omit
+the solution digit.
 
 Request: `{"state": {...}, "marks": {"2": "12"}}` (`marks` is optional: cell ->
 the marks shown there)
@@ -147,5 +154,6 @@ the marks shown there)
 - 16 KB request cap; every field is validated before use.
 - No text a user types reaches the model: prompts are built from the solver's
   facts plus the allow-listed `mode` and `skill`.
-- Behind a host's proxy, exactly one proxy hop is trusted, so a client can't
-  fake its address to get around the rate limit.
+- The production WSGI entry point assumes one trusted reverse-proxy hop.
+  Deploy behind that proxy; do not expose the proxy-trusting entry point
+  directly to untrusted clients.
