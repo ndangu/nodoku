@@ -1,0 +1,15 @@
+# Render deployment blueprint for the Nodoku web service
+# create a Blueprint from this repository in the Render dashboard
+services:
+  - type: web
+    name: nodoku
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    # one worker keeps in-memory rate limits shared across requests
+    startCommand: gunicorn "nodoku.wsgi:app" --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 60
+    healthCheckPath: /api/health
+    envVars:
+      # optional ANTHROPIC_API_KEY for model explanations
+      - key: ANTHROPIC_API_KEY
+        sync: false
