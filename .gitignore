@@ -1,0 +1,12 @@
+# PYTHON ARTIFACTS
+__pycache__/
+.pytest_cache/
+.venv/
+
+# LOCAL SECRETS AND RUNTIME DATA
+.env
+cache/
+
+# TEST ARTIFACTS
+nodoku/static/core_fixture.json
+screenshots/
