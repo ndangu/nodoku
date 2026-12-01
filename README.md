@@ -234,7 +234,6 @@ limit, subject to configured exemptions) and Google-style docstrings.
 
 - Technique names and difficulty tiers follow [HoDoKu](https://hodoku.sourceforge.net/en/techniques.php).
 - [Nunito](https://fonts.google.com/specimen/Nunito) is self-hosted under the SIL Open Font License.
-- Developed with AI-assisted pair programming (Claude). The scripts above reproduce the documented evaluation procedures.
 
 ## License
 
