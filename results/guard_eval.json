@@ -1,0 +1,87 @@
+{
+ "steps": 2415,
+ "techniques": {
+  "Naked Single": 856,
+  "Full House": 816,
+  "Hidden Single": 586,
+  "Locked Triple": 6,
+  "Locked Pair": 24,
+  "Locked Candidates (Claiming)": 10,
+  "Locked Candidates (Pointing)": 44,
+  "Hidden Pair": 5,
+  "Naked Pair": 5,
+  "X-Wing": 2,
+  "Skyscraper": 2,
+  "Unique Rectangle (Type 1)": 2,
+  "2-String Kite": 3,
+  "Empty Rectangle": 1,
+  "W-Wing": 4,
+  "Finned Swordfish": 2,
+  "Sue de Coq": 2,
+  "Multi-Colors (Type 1)": 1,
+  "AIC": 17,
+  "WXYZ-Wing": 3,
+  "Naked Triple": 2,
+  "Nice Loop (Continuous)": 2,
+  "XY-Chain": 1,
+  "XY-Wing": 1,
+  "Turbot Fish": 3,
+  "Hidden Rectangle": 3,
+  "Grouped AIC": 4,
+  "ALS-XZ": 1,
+  "Kraken Fish": 2,
+  "Forcing Chain (Verity)": 1,
+  "Multi-Colors (Type 2)": 1,
+  "Hidden Triple": 1,
+  "Unique Rectangle (Type 2)": 1,
+  "Avoidable Rectangle (Type 1)": 1
+ },
+ "faithful_texts": 9660,
+ "false_rejects": 0,
+ "broken_texts": 77072,
+ "caught": 77072,
+ "catch_rate": 1.0,
+ "by_kind": {
+  "cell outside the move": {
+   "caught": 9660,
+   "of": 9660
+  },
+  "digit outside the pattern": {
+   "caught": 9660,
+   "of": 9660
+  },
+  "house outside the move": {
+   "caught": 9660,
+   "of": 9660
+  },
+  "invented elimination": {
+   "caught": 9660,
+   "of": 9660
+  },
+  "missing result": {
+   "caught": 106,
+   "of": 106
+  },
+  "names another technique": {
+   "caught": 9660,
+   "of": 9660
+  },
+  "spoiler in hint": {
+   "caught": 4830,
+   "of": 4830
+  },
+  "too long": {
+   "caught": 9660,
+   "of": 9660
+  },
+  "wrong digit placed": {
+   "caught": 4516,
+   "of": 4516
+  },
+  "wrong technique field": {
+   "caught": 9660,
+   "of": 9660
+  }
+ },
+ "misses": []
+}

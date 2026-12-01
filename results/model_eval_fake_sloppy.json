@@ -1,0 +1,27 @@
+{
+ "mode": "fake:sloppy",
+ "steps": 98,
+ "techniques": 36,
+ "explanations": 392,
+ "first_try_pass": 0.0,
+ "pass_after_repair": 1.0,
+ "fallback_to_template": 0.0,
+ "first_try_problems": {
+  "mentions cells outside the move": 93,
+  "mentions a different technique": 65,
+  "mentions digits that aren't candidates in the pattern": 54,
+  "technique must be <name>, not <name>": 52,
+  "mentions houses outside the move": 49,
+  "claims <cell> which the solver did not eliminate": 45,
+  "too long for experienced": 30,
+  "hint gives away the answer cell": 25,
+  "too long for beginner": 20,
+  "explanation must name the cells that lose a candidate": 4,
+  "claims <cell> which the solver did not place": 3,
+  "explanation must state the result <cell>": 1
+ },
+ "latency_ms": {
+  "p50": 0.7,
+  "p95": 1.2
+ }
+}

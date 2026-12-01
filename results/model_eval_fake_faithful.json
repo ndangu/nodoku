@@ -1,0 +1,14 @@
+{
+ "mode": "fake:faithful",
+ "steps": 98,
+ "techniques": 36,
+ "explanations": 392,
+ "first_try_pass": 1.0,
+ "pass_after_repair": 1.0,
+ "fallback_to_template": 0.0,
+ "first_try_problems": {},
+ "latency_ms": {
+  "p50": 0.3,
+  "p95": 0.5
+ }
+}
