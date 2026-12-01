@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>nodoku</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script type="module" src="/static/app.js"></script>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" aria-label="Main">
+    <div class="brand">
+      <span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      <span class="wordmark">Nodoku</span>
+    </div>
+    <nav class="nav">
+      <a href="#play" class="nav-item" data-view="play">
+        <svg aria-hidden="true" viewBox="0 0 20 20"><rect x="3" y="3" width="14" height="14" rx="2"/><path d="M3 8h14M3 12h14M8 3v14M12 3v14"/></svg>
+        <span>Play</span><span class="nav-badge" id="navLevel"></span>
+      </a>
+      <a href="#practice" class="nav-item" data-view="practice">
+        <svg aria-hidden="true" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7"/><circle cx="10" cy="10" r="3"/></svg>
+        <span>Practice</span><span class="nav-badge" id="navDrills"></span>
+      </a>
+      <a href="#guide" class="nav-item" data-view="guide">
+        <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 4h9a3 3 0 0 1 3 3v9H7a3 3 0 0 1-3-3z"/><path d="M8 8h5M8 11h4"/></svg>
+        <span>How it works</span>
+      </a>
+    </nav>
+    <div class="sidebar-foot">
+      <p class="health"><span class="dot" id="healthDot"></span><span id="healthText">Checking the tutor</span></p>
+      <p class="health-sub" id="healthSub"></p>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <nav class="crumbs" aria-label="Breadcrumb" id="crumbs"></nav>
+      <div class="bar-actions">
+        <label class="visually-hidden" for="levelSelect">Puzzle level</label>
+        <select id="levelSelect">
+          <option value="easy">easy</option>
+          <option value="medium">medium</option>
+          <option value="hard">hard</option>
+          <option value="expert">expert</option>
+        </select>
+        <button type="button" id="newBtn" class="primary">New puzzle</button>
+        <button type="button" id="enterBtn" class="secondary">Enter a puzzle</button>
+      </div>
+    </header>
+
+    <!-- PLAY SESSION -->
+    <section class="view" id="view-play" aria-labelledby="puzzleLabel">
+      <div class="card record-head">
+        <div class="record-top">
+          <div class="pills">
+            <span class="id-chip" id="puzzleId"></span>
+            <span class="pill" id="statusPill"></span>
+            <span id="levelChip" class="chip" hidden></span>
+          </div>
+          <div class="head-actions">
+            <button type="button" id="undoBtn" class="secondary small">Undo</button>
+            <button type="button" id="restartBtn" class="secondary small">Restart</button>
+            <button type="button" id="marksBtn" class="secondary small" title="On: the computer's pencil marks (you can edit them). Off: only your own">Pencil marks: On</button>
+            <button type="button" id="checkBtn" class="secondary small">Check my digits</button>
+          </div>
+        </div>
+        <h1 class="record-title" id="puzzleLabel">Loading a puzzle</h1>
+        <p class="record-desc" id="puzzleDesc">Every hint is a move the solver has proven. Nodoku never guesses.</p>
+        <dl class="meta-row" id="puzzleMeta"></dl>
+      </div>
+
+      <div class="play-grid">
+        <section class="card board-card" aria-label="Board">
+          <div id="grid" class="grid" role="grid" aria-label="Sudoku board. Arrow keys move, 1 to 9 place a digit, Backspace erases, N turns notes on or off."></div>
+          <p id="status" class="status" role="status" aria-live="polite"></p>
+
+          <div class="tutor-bar" role="group" aria-labelledby="tutorTitle">
+            <h2 id="tutorTitle" class="visually-hidden">Tutor</h2>
+            <div class="segmented">
+              <button type="button" id="hintBtn">Hint</button>
+              <button type="button" id="explainBtn">Explain</button>
+              <button type="button" id="applyBtn">Apply</button>
+            </div>
+            <p class="caption">Hint names the technique and where to look. Explain shows the reasoning. Apply makes the move. Take as much help as you want.</p>
+          </div>
+
+          <div id="tutorBox" class="tutor-box" aria-live="polite">
+            <p class="tutor-empty">Ask for a hint when you want one.</p>
+          </div>
+          <div id="tutorActions" class="tutor-actions"></div>
+
+          <div class="pad" id="pad" aria-label="Number pad">
+            <button type="button" data-digit="1">1</button>
+            <button type="button" data-digit="2">2</button>
+            <button type="button" data-digit="3">3</button>
+            <button type="button" data-digit="4">4</button>
+            <button type="button" data-digit="5">5</button>
+            <button type="button" data-digit="6">6</button>
+            <button type="button" data-digit="7">7</button>
+            <button type="button" data-digit="8">8</button>
+            <button type="button" data-digit="9">9</button>
+            <button type="button" data-digit="0" class="erase" aria-label="Erase">Erase</button>
+            <button type="button" id="notesBtn" class="notes" aria-pressed="false" title="Notes: digits add or remove pencil marks instead of placing (N)">Notes</button>
+          </div>
+        </section>
+
+        <div class="rail">
+          <section class="card" aria-labelledby="progressTitle">
+            <div class="card-head">
+              <h2 class="card-title" id="progressTitle">Progress</h2>
+              <span class="pill quiet" id="progressPill"></span>
+            </div>
+            <div class="progress">
+              <svg class="ring" viewBox="0 0 64 64" aria-hidden="true">
+                <circle class="ring-track" cx="32" cy="32" r="27"/>
+                <circle class="ring-fill" id="ringFill" cx="32" cy="32" r="27" pathLength="100" stroke-dasharray="0 100"/>
+              </svg>
+              <div>
+                <p class="ring-value" id="ringValue">0%</p>
+                <p class="ring-label" id="ringLabel">of the board filled</p>
+              </div>
+            </div>
+            <dl class="stat-rows" id="progressRows"></dl>
+          </section>
+
+          <section class="card" aria-labelledby="skillTitle">
+            <h2 class="card-title" id="skillTitle">Explanations</h2>
+            <fieldset class="skill">
+              <legend class="visually-hidden">Explain it for</legend>
+              <label><input type="radio" name="skill" value="beginner" checked><span>For someone learning</span></label>
+              <label><input type="radio" name="skill" value="experienced"><span>For an experienced solver</span></label>
+            </fieldset>
+          </section>
+
+          <section class="card" aria-labelledby="seenTitle">
+            <div class="card-head">
+              <h2 class="card-title" id="seenTitle">Techniques in this solve</h2>
+              <span class="count" id="seenCount"></span>
+            </div>
+            <ul class="link-list" id="seenList"></ul>
+            <p class="empty" id="seenEmpty">Techniques you ask about show up here, each with a practice link.</p>
+          </section>
+
+          <section class="card" aria-labelledby="activityTitle">
+            <div class="card-head">
+              <h2 class="card-title" id="activityTitle">Activity</h2>
+              <span class="count" id="activityCount"></span>
+            </div>
+            <ol class="timeline" id="activity"></ol>
+            <p class="empty" id="activityEmpty">Your moves and the tutor's will be listed here.</p>
+          </section>
+
+          <section class="card" aria-labelledby="stringTitle">
+            <div class="card-head">
+              <h2 class="card-title" id="stringTitle">Puzzle string</h2>
+              <button type="button" class="secondary small" id="copyBtn">Copy</button>
+            </div>
+            <p class="mono-block" id="puzzleString"></p>
+            <p class="empty">The givens as 81 characters, 0 for empty. Paste it into HoDoKu or back into "Enter a puzzle".</p>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <!-- TECHNIQUE PRACTICE LIBRARY -->
+    <section class="view" id="view-practice" aria-labelledby="practiceTitle" hidden>
+      <div class="card record-head">
+        <h1 class="record-title" id="practiceTitle">Practice library</h1>
+        <p class="record-desc">Each technique opens a real position where the next move uses it. Tap the cells where the move happens, pick the digit, then check your answer. Results stay in this browser.</p>
+        <dl class="meta-row" id="libraryMeta"></dl>
+      </div>
+      <div class="card">
+        <div class="table-tools">
+          <div class="filter-chips" role="group" aria-label="Filter by level" id="levelFilters">
+            <button type="button" data-level="" aria-pressed="true">All</button>
+            <button type="button" data-level="easy" aria-pressed="false">Easy</button>
+            <button type="button" data-level="medium" aria-pressed="false">Medium</button>
+            <button type="button" data-level="hard" aria-pressed="false">Hard</button>
+            <button type="button" data-level="expert" aria-pressed="false">Expert</button>
+          </div>
+          <label class="search">
+            <span class="visually-hidden">Search techniques</span>
+            <input type="search" id="librarySearch" placeholder="Search techniques" autocomplete="off">
+          </label>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table" aria-label="Techniques">
+            <thead><tr>
+              <th scope="col">Technique</th><th scope="col">Level</th><th scope="col" class="hide-sm">What it says</th>
+              <th scope="col">Positions</th><th scope="col">Your first try</th><th scope="col"><span class="visually-hidden">Action</span></th>
+            </tr></thead>
+            <tbody id="libraryRows"></tbody>
+          </table>
+        </div>
+        <p class="table-foot" id="libraryFoot"></p>
+      </div>
+    </section>
+
+    <!-- TUTOR REFERENCE -->
+    <section class="view" id="view-guide" aria-labelledby="guideTitle" hidden>
+      <div class="card record-head">
+        <h1 class="record-title" id="guideTitle">How it works</h1>
+        <p class="record-desc">The solver decides every move; the words only explain it. A move is never a guess.</p>
+      </div>
+      <div class="guide-grid">
+        <section class="card" aria-labelledby="legendTitle">
+          <h2 class="card-title" id="legendTitle">Reading the board</h2>
+          <dl class="legend">
+            <div><dt><span class="swatch look"></span></dt><dd>Where a hint says to look</dd></div>
+            <div><dt><span class="swatch pattern"></span></dt><dd>The cells the technique reasons from</dd></div>
+            <div><dt><span class="swatch result"></span></dt><dd>Where the move happens</dd></div>
+            <div><dt><span class="swatch struck">7</span></dt><dd>A candidate the move removes (struck out)</dd></div>
+            <div><dt><span class="swatch wrong">5</span></dt><dd>A digit that doesn't match the answer (underlined)</dd></div>
+            <div><dt><span class="swatch picked"></span></dt><dd>A cell you picked as your practice answer (dashed)</dd></div>
+            <div><dt><span class="swatch mine-marks">3</span></dt><dd>Your own pencil marks (blue)</dd></div>
+            <div><dt><span class="swatch marks-wrong"></span></dt><dd>Pencil marks that leave out the answer, after check my digits (red outline)</dd></div>
+          </dl>
+        </section>
+        <section class="card" aria-labelledby="promiseTitle">
+          <h2 class="card-title" id="promiseTitle">What Nodoku promises</h2>
+          <ul class="checklist">
+            <li><span class="pill ok">Checked</span>Every puzzle has exactly one solution before it's taught on.</li>
+            <li><span class="pill ok">Checked</span>Hints wait if one of your digits is wrong, so they never build on a mistake.</li>
+            <li><span class="pill ok">Checked</span>AI wording is fact-checked against the solver's move, or replaced by the solver's own.</li>
+            <li><span class="pill ok">Checked</span>The easiest available technique is always the one suggested.</li>
+          </ul>
+        </section>
+        <section class="card" aria-labelledby="termsTitle">
+          <h2 class="card-title" id="termsTitle">Words Nodoku uses</h2>
+          <dl class="keys">
+            <div><dt>House</dt><dd>A row, column or box; a line is a row or column</dd></div>
+            <div><dt>Candidate</dt><dd>A digit that could still go in a cell (a pencil mark)</dd></div>
+            <div><dt>Sees</dt><dd>Two cells see each other when they share a house</dd></div>
+            <div><dt>Bivalue</dt><dd>A cell with exactly two candidates</dd></div>
+            <div><dt>Strong link</dt><dd>If one candidate is false, the other is true, like a digit's only two cells in a house (a conjugate pair). Written r4c4=r4c1</dd></div>
+            <div><dt>Weak link</dt><dd>Two candidates that can't both be true. Written r4c1-r7c1</dd></div>
+            <div><dt>Lock</dt><dd>N cells with only N candidates between them must hold those digits</dd></div>
+            <div><dt>Restricted</dt><dd>A digit whose candidates in a group all see each other, so it fits there at most once</dd></div>
+            <div><dt>Base and cover sets</dt><dd>In a fish: the houses a digit starts in, and the houses that hold all its candidates there</dd></div>
+            <div><dt>Fin</dt><dd>An extra candidate that keeps a fish from being complete</dd></div>
+            <div><dt>Almost locked set</dt><dd>Cells in one house with one more candidate than cells; two sets share a restricted digit if it can't be in both</dd></div>
+            <div><dt>r4c6&lt;&gt;2, r4c8=5</dt><dd>2 is eliminated from row 4, column 6; 5 goes in row 4, column 8</dd></div>
+          </dl>
+        </section>
+        <section class="card" aria-labelledby="keysTitle">
+          <h2 class="card-title" id="keysTitle">Keyboard</h2>
+          <dl class="keys">
+            <div><dt>Arrows</dt><dd>Move around the board</dd></div>
+            <div><dt>1 to 9</dt><dd>Place a digit</dd></div>
+            <div><dt>Backspace</dt><dd>Erase (with notes on: clear your marks in that cell)</dd></div>
+            <div><dt>N</dt><dd>Notes on or off: digits edit pencil marks</dd></div>
+            <div><dt>H, E, A</dt><dd>Hint, Explain, Apply</dd></div>
+            <div><dt>U</dt><dd>Undo</dd></div>
+          </dl>
+        </section>
+      </div>
+    </section>
+  </div>
+</div>
+
+<dialog id="enterDialog" aria-labelledby="enterTitle">
+  <form method="dialog" id="enterForm">
+    <div class="dialog-head">
+      <h2 id="enterTitle">Enter a puzzle</h2>
+      <button type="button" id="enterCancelX" class="icon" aria-label="Close">&times;</button>
+    </div>
+    <ol class="steps" id="enterSteps">
+      <li data-step="1" class="current"><span class="step-num">1</span><span><b>Paste</b><small>81 cells</small></span></li>
+      <li data-step="2"><span class="step-num">2</span><span><b>Check</b><small>Is it teachable?</small></span></li>
+      <li data-step="3"><span class="step-num">3</span><span><b>Start</b><small>Solve with hints</small></span></li>
+    </ol>
+    <div id="enterPaste">
+      <p>Paste or type 81 cells, row by row. Use 0 or a dot for empty cells. Spaces and line breaks are fine.</p>
+      <label class="visually-hidden" for="enterText">Puzzle</label>
+      <textarea id="enterText" rows="6" spellcheck="false" autocomplete="off" placeholder="53..7....&#10;6..195...&#10;.98....6."></textarea>
+      <p class="field-hint" id="enterCount">0 of 81 cells</p>
+    </div>
+    <ul class="checklist" id="enterChecks" hidden></ul>
+    <p id="enterError" class="error" role="alert"></p>
+    <div class="dialog-actions">
+      <button type="button" id="enterCancel" class="secondary">Cancel</button>
+      <button type="submit" id="enterSubmit" class="primary">Check puzzle</button>
+    </div>
+  </form>
+</dialog>
+</body>
+</html>
