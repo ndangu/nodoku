@@ -1,5 +1,5 @@
 flask>=3.1.3
 # production WSGI server (Linux hosts only)
-gunicorn>=23.0
+gunicorn>=27.0.1
 # optional explanation client; templates remain available without it
 anthropic>=0.40
